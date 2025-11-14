@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Inter } from "next/font/google";
-import client from "@/lib/mongodb";
+import clientPromise from "@/lib/mongodb"; // FIXED: Renamed import to clientPromise
 import type { InferGetServerSidePropsType, GetServerSideProps } from "next";
 
 type ConnectionStatus = {
@@ -14,7 +14,10 @@ export const getServerSideProps: GetServerSideProps<
   ConnectionStatus
 > = async () => {
   try {
-    await client.connect(); // `await client.connect()` will use the default database passed in the MONGODB_URI
+    // FIXED: Now correctly awaiting the clientPromise to check connection status.
+    // This uses the single, cached connection promise exported by lib/mongodb.ts.
+    await clientPromise; 
+    
     return {
       props: { isConnected: true },
     };
